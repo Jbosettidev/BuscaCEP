@@ -7,16 +7,14 @@ const Login = ({navigation}) => {
                 Tela de Login
             </Text>
             <Button
-            title = Ir para Home
+            title = 'Ir para Home'
             onPress = {() => navigation.navigate('Home')}
-            
-            
             />
             </View>
     )
 }
 
-export default function Login;
+export default Login;
 
 const styles = StyleSheet.create({
   container: {

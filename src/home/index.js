@@ -1,20 +1,64 @@
-import {View, Text, StyleSheet, TextInput, Button} from 'react-native'
 
-const Home = ({navigation}) = {
+import { useState } from 'react'
+import { View, Text, StyleSheet, TextInput, Button } from 'react-native'
+
+const Home = ({ navigation }) => {
     const [cep, setCep] = useState('');
-    //requisição da api com o async/await
 
+    // Requisição da API com async/await
     async function handleApi() {
-        //consulta
-        try{
+
+        // Consulta
+        try {
             const response = await fetch(
-                //endpoint da api
-                `https://viacep.com.br/ws/${cep}json/`
-
+                `https://viacep.com.br/ws/${cep}/json/`
             );
-            const json = await response.json(viacep);
 
-            //verifica se o CEP existe
+            const json = await response.json();
+
+            if (!json.erro) {
+                navigation.navigate('Detalhes', {
+                    estado: json.uf,
+                    cidade: json.localidade,
+                    bairro: json.bairro,
+                    endereco: json.logradouro
+                });
+            } else {
+                // Quando o CEP não existe
+                alert('CEP inexistente');
+            }
+
+        } catch (error) {
+            // Erro de conexão com a internet/API
+            alert('Erro ao buscar o CEP na API');
         }
     }
+
+    return (
+        <View style={styles.container}>
+
+            <Text style={{ fontSize: 25 }}>API CEP</Text>
+
+            <TextInput
+                style={{ fontSize: 25 }}
+                placeholder='Digite seu CEP'
+                keyboardType='numeric'
+                maxLength={8}
+                onChangeText={(t) => setCep(t.replace(/\D/g, ''))}
+            />
+
+            <Button title='Pesquisar' onPress={handleApi} />
+
+        </View>
+    )
 }
+
+export default Home;
+
+const styles = StyleSheet.create({
+    container: {
+        flex: 1,
+        justifyContent: 'center',
+        alignItems: 'center',
+    }
+})
